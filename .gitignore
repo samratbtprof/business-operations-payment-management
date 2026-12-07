@@ -1,0 +1,30 @@
+
+# .NET build output
+[Bb]in/
+[Oo]bj/
+
+# Visual Studio / Rider
+.idea/
+.vs/
+*.user
+*.suo
+
+# NuGet
+*.nupkg
+.nuget/
+
+# Test results
+[Tt]est[Rr]esult*/
+[Bb]enchmarkDotNet.Artifacts/
+
+# Logs
+*.log
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# OS files
+.DS_Store
+Thumbs.db
