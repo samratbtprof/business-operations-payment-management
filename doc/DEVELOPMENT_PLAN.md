@@ -21,18 +21,19 @@ Each phase will introduce a defined set of capabilities. Development will procee
 The following principles will guide development:
 
 - Implement one functional area at a time.
-- Introduce application layers when required.
+- Follow the established four-project layered architecture.
 - Avoid unnecessary abstraction and premature optimization.
 - Apply Test-Driven Development where appropriate.
 - Validate functionality before proceeding.
 - Keep Git history meaningful through logical commits.
 - Update documentation when implementation decisions change.
+- Distinguish between planned, implemented and verified functionality.
 
 ---
 
 ## 2. Development Environment
 
-The initial development environment is:
+The development environment is:
 
 | Component            | Technology                             |
 | -------------------- | -------------------------------------- |
@@ -40,6 +41,7 @@ The initial development environment is:
 | Programming Language | C#                                     |
 | Framework            | [ASP.NET](http://ASP.NET) Core Web API |
 | Runtime              | .NET 10                                |
+| Target Framework     | `net10.0`                              |
 | Database             | PostgreSQL 16                          |
 | ORM                  | Entity Framework Core                  |
 | Database Provider    | Npgsql                                 |
@@ -47,13 +49,37 @@ The initial development environment is:
 | Testing Framework    | xUnit                                  |
 | Version Control      | Git and GitHub                         |
 
+The solution follows a layered monolithic architecture consisting of four projects:
+
+| Project                             | Responsibility                                                                   |
+| ----------------------------------- | -------------------------------------------------------------------------------- |
+| `BusinessOperations.API`            | HTTP API, controllers, request handling and application composition              |
+| `BusinessOperations.Application`    | Application use cases, workflows and application-defined interfaces              |
+| `BusinessOperations.Domain`         | Domain entities, business rules and domain concepts                              |
+| `BusinessOperations.Infrastructure` | Persistence, external integrations and implementations of application interfaces |
+
+### 2.1 Project Dependency Direction
+
+The configured project references are:
+
+| Source Project | References                  |
+| -------------- | --------------------------- |
+| API            | Application, Infrastructure |
+| Application    | Domain                      |
+| Domain         | None                        |
+| Infrastructure | Application, Domain         |
+
+The Application layer owns the interfaces required by application use cases. Infrastructure implements those interfaces.
+
+The API project acts as the composition root, where dependency injection will be configured.
+
 Docker, cloud deployment and microservices are excluded from this project.
 
 ---
 
 ## 3. Development Phases
 
-## Phase 0 â€” Project Foundation and Documentation
+## Phase 0 — Project Foundation and Documentation
 
 **Objective:** Establish a clean and documented project baseline.
 
@@ -64,11 +90,12 @@ Docker, cloud deployment and microservices are excluded from this project.
 3. Establish the root-level `.gitignore`.
 4. Verify the application builds successfully.
 5. Verify the application runs over HTTPS.
-6. Verify the sample API endpoint.
+6. Verify OpenAPI document generation.
 7. Remove unnecessary template-generated sample functionality.
 8. Prepare project documentation.
-9. Investigate and resolve any outstanding build warnings.
-10. Review the complete source tree and prepare the first Git commit.
+9. Investigate and resolve outstanding build warnings.
+10. Review the complete source tree.
+11. Initialize Git and prepare the first commit.
 
 ### Deliverables
 
@@ -84,15 +111,24 @@ Docker, cloud deployment and microservices are excluded from this project.
 - Build warnings have been investigated and addressed or explicitly justified.
 - API starts successfully.
 - HTTPS endpoint works.
+- OpenAPI document is generated successfully.
 - Template-specific sample functionality has been removed.
 - Documentation reflects the actual project state.
 - Git repository is ready for continued development.
 
+### Current Status
+
+**Completed.**
+
+The initial solution and API project were created, the application was built and run successfully, OpenAPI generation was verified, and the template-generated WeatherForecast functionality was removed.
+
+The initial project foundation and documentation were committed.
+
 ---
 
-## Phase 1 â€” Application Structure and Configuration
+## Phase 1 — Application Structure and Configuration
 
-**Objective:** Establish the planned layered application structure.
+**Objective:** Establish the layered application structure and prepare the solution for business functionality.
 
 ### Activities
 
@@ -102,38 +138,72 @@ Docker, cloud deployment and microservices are excluded from this project.
 4. Add appropriate project references.
 5. Configure dependency injection.
 6. Organize the API project.
-7. Establish basic configuration and error-handling conventions.
-8. Introduce request and response DTO conventions.
+7. Establish basic configuration conventions.
+8. Establish error-handling conventions.
+9. Introduce request and response DTO conventions.
+10. Verify the complete solution builds successfully.
 
 ### Expected Solution Structure
 
 ```
 BusinessOperations.PaymentManagement/
-â”‚
-â”œâ”€â”€ doc/
-â”‚
-â”œâ”€â”€ BusinessOperations.API/
-â”‚
-â”œâ”€â”€ BusinessOperations.Application/
-â”‚
-â”œâ”€â”€ BusinessOperations.Domain/
-â”‚
-â”œâ”€â”€ BusinessOperations.Infrastructure/
-â”‚
-â””â”€â”€ BusinessOperations.PaymentManagement.sln
+│
+├── doc/
+│   ├── EXECUTIVE_OVERVIEW.md
+│   ├── ARCHITECTURE.md
+│   ├── DEVELOPMENT_PLAN.md
+│   ├── TESTING_STRATEGY.md
+│   └── BUILD_EXECUTION.md
+│
+├── BusinessOperations.API/
+│
+├── BusinessOperations.Application/
+│
+├── BusinessOperations.Domain/
+│
+├── BusinessOperations.Infrastructure/
+│
+├── BusinessOperations.PaymentManagement.sln
+│
+├── .gitignore
+└── README.md
 ```
 
 ### Acceptance Criteria
 
-- All projects build successfully.
+- All four projects build successfully.
 - Project references follow the agreed dependency direction.
 - API controllers do not directly implement business or persistence logic.
+- Application interfaces are separated from their Infrastructure implementations.
+- Dependency injection is configured through the API composition root.
 - Application configuration is separated from application code.
+- Request and response DTO conventions are established.
 - The structure remains simple and understandable.
+
+### Current Status
+
+**In Progress.**
+
+Completed:
+
+- Application project created.
+- Domain project created.
+- Infrastructure project created.
+- Project references configured.
+- Project dependency direction verified.
+- Complete solution build successful.
+
+Pending:
+
+- Dependency injection configuration.
+- API project organization.
+- Configuration conventions.
+- Error-handling conventions.
+- Request and response DTO conventions.
 
 ---
 
-## Phase 2 â€” Database Integration
+## Phase 2 — Database Integration
 
 **Objective:** Establish PostgreSQL persistence.
 
@@ -159,7 +229,7 @@ BusinessOperations.PaymentManagement/
 
 ---
 
-## Phase 3 â€” Customer Management
+## Phase 3 — Customer Management
 
 **Objective:** Implement customer management functionality.
 
@@ -191,7 +261,7 @@ BusinessOperations.PaymentManagement/
 
 ---
 
-## Phase 4 â€” Product Management
+## Phase 4 — Product Management
 
 **Objective:** Implement product information management.
 
@@ -223,7 +293,7 @@ BusinessOperations.PaymentManagement/
 
 ---
 
-## Phase 5 â€” Inventory Management
+## Phase 5 — Inventory Management
 
 **Objective:** Implement inventory tracking and stock management.
 
@@ -255,7 +325,7 @@ BusinessOperations.PaymentManagement/
 
 ---
 
-## Phase 6 â€” Order Management
+## Phase 6 — Order Management
 
 **Objective:** Implement customer order processing.
 
@@ -290,7 +360,7 @@ BusinessOperations.PaymentManagement/
 
 ---
 
-## Phase 7 â€” Payment Management Foundation
+## Phase 7 — Payment Management Foundation
 
 **Objective:** Establish the internal payment management functionality before integrating the external gateway.
 
@@ -323,7 +393,7 @@ BusinessOperations.PaymentManagement/
 
 ---
 
-## Phase 8 â€” Payment Gateway Integration: REST Approach
+## Phase 8 — Payment Gateway Integration: REST Approach
 
 **Objective:** Implement synchronous REST-based payment integration.
 
@@ -353,7 +423,7 @@ The proposed gateway is Razorpay in Test Mode, subject to confirmation.
 
 ---
 
-## Phase 9 â€” Payment Gateway Integration: Webhook Approach
+## Phase 9 — Payment Gateway Integration: Webhook Approach
 
 **Objective:** Implement asynchronous payment notification processing.
 
@@ -380,7 +450,7 @@ The proposed gateway is Razorpay in Test Mode, subject to confirmation.
 
 ---
 
-## Phase 10 â€” End-to-End Integration and Hardening
+## Phase 10 — End-to-End Integration and Hardening
 
 **Objective:** Validate the complete business workflow.
 
@@ -452,6 +522,8 @@ Project Completion
 
 Each phase will be reviewed before moving to the next phase.
 
+A phase will be considered complete only after its acceptance criteria have been verified.
+
 ---
 
 ## 5. Development and Git Workflow
@@ -470,7 +542,8 @@ For each feature:
 6. Run the relevant tests.
 7. Review the code.
 8. Update documentation where necessary.
-9. Commit the completed work.
+9. Review Git changes.
+10. Commit the completed work.
 
 ### 5.2 Git Practices
 
@@ -499,7 +572,9 @@ The following are excluded from the initial project:
 - Frontend application development.
 - Production payment processing.
 
-The initial focus is a single [ASP.NET](http://ASP.NET) Core Web API with PostgreSQL persistence and payment gateway integration using a test environment.
+The initial focus is a single [ASP.NET](http://ASP.NET) Core Web API solution with PostgreSQL persistence and payment gateway integration using a test environment.
+
+The four-project structure provides separation of responsibilities without introducing microservices or unnecessary architectural complexity.
 
 ---
 
@@ -523,23 +598,63 @@ The project will be considered complete when:
 
 ## 8. Development Status
 
-**Current phase: Phase 0 â€” Project Foundation and Documentation.**
+**Current Phase: Phase 1 — Application Structure and Configuration.**
 
-The initial solution and [ASP.NET](http://ASP.NET) Core Web API project have been created.
+### Phase Completion Summary
 
-The application has been built successfully and its sample endpoint was verified.
+| Phase    | Description                             | Status      |
+| -------- | --------------------------------------- | ----------- |
+| Phase 0  | Project Foundation and Documentation    | Completed   |
+| Phase 1  | Application Structure and Configuration | In Progress |
+| Phase 2  | Database Integration                    | Pending     |
+| Phase 3  | Customer Management                     | Pending     |
+| Phase 4  | Product Management                      | Pending     |
+| Phase 5  | Inventory Management                    | Pending     |
+| Phase 6  | Order Management                        | Pending     |
+| Phase 7  | Payment Management Foundation           | Pending     |
+| Phase 8  | REST Payment Integration                | Pending     |
+| Phase 9  | Webhook Integration                     | Pending     |
+| Phase 10 | End-to-End Integration and Hardening    | Pending     |
 
-The Executive Overview and Architecture documents have been prepared.
+### Completed Work
 
-The remaining project documentation and initial Git review are in progress.
+- .NET 10 solution and API project created.
+- JetBrains Rider development environment configured.
+- Root `.gitignore` established.
+- OpenAPI configured and verified.
+- NuGet dependency vulnerability investigated and resolved.
+- Application, Domain and Infrastructure projects created.
+- Four-project architecture established.
+- Project references configured and verified.
+- Complete solution build successful.
+- HTTPS application startup verified.
+- Project documentation established and updated.
 
-All subsequent phases are planned and will be completed incrementally.
+### Remaining Work in Phase 1
+
+- Configure dependency injection.
+- Organize the API project.
+- Establish configuration conventions.
+- Establish error-handling conventions.
+- Introduce request and response DTO conventions.
+- Verify the completed application foundation.
+
+### Next Phase
+
+After Phase 1 acceptance criteria are satisfied, proceed to **Phase 2 — Database Integration**, beginning with PostgreSQL configuration and the Entity Framework Core/Npgsql setup.
 
 ---
 
 **Project:** Business Operations &amp; Payment Management
+
 **Solution:** BusinessOperations.PaymentManagement
+
 **Framework:** .NET 10
+
 **Development Environment:** JetBrains Rider
+
+**Architecture:** Four-project layered monolith
+
 **Development Approach:** Incremental, feature-oriented development
-**Current Status:** Phase 0 â€” In Progress
+
+**Current Status:** Phase 1 — In Progress

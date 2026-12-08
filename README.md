@@ -2,7 +2,7 @@
 
 A business operations management application built with **C#, [ASP.NET](http://ASP.NET) Core Web API and PostgreSQL**, with planned integration of an external payment gateway through REST APIs and webhooks.
 
-**Project Status:** Initial setup and documentation completed; feature development pending.
+**Project Status:** Phase 0 completed. Phase 1 — Application Structure and Configuration — in progress.
 
 ---
 
@@ -53,7 +53,7 @@ This application aims to provide a centralized solution for these operational re
 | Webhook Integration      | Process asynchronous payment notifications         |
 | Transaction History      | Maintain payment references and transaction status |
 
-Features will be implemented incrementally. The table describes the intended scope, not the current implementation status.
+Features will be implemented incrementally. This table describes the intended scope, not the current implementation status.
 
 ## 4. Technology Stack
 
@@ -75,20 +75,22 @@ Features will be implemented incrementally. The table describes the intended sco
 
 ## 5. Architecture
 
-The application will follow a **Layered Monolithic Architecture**.
+The application follows a planned **Layered Monolithic Architecture**.
 
-The planned logical layers are:
+The solution is organized into four projects:
 
-| Layer          | Responsibility                                  |
-| -------------- | ----------------------------------------------- |
-| API            | HTTP endpoints, request handling and responses  |
-| Application    | Application use cases and workflow coordination |
-| Domain         | Business entities and business rules            |
-| Infrastructure | Database persistence and external integrations  |
+| Project                             | Responsibility                                  |
+| ----------------------------------- | ----------------------------------------------- |
+| `BusinessOperations.API`            | HTTP endpoints, request handling and responses  |
+| `BusinessOperations.Application`    | Application use cases and workflow coordination |
+| `BusinessOperations.Domain`         | Business entities and business rules            |
+| `BusinessOperations.Infrastructure` | Database persistence and external integrations  |
 
 The application will initially be delivered as a single [ASP.NET](http://ASP.NET) Core Web API.
 
 The project intentionally excludes microservices and Domain-Driven Design to maintain a focused and practical implementation.
+
+The four solution projects have been created, and their project references have been configured and verified. Application-layer functionality and infrastructure integrations will be implemented in subsequent development phases.
 
 ## 6. Payment Integration
 
@@ -130,9 +132,11 @@ Key practices include:
 - Focused Git commits.
 - Technical documentation maintained alongside development.
 
+Implementation will proceed phase by phase, with build verification and documentation updates as the solution evolves.
+
 ## 8. Repository Structure
 
-The planned solution structure is:
+The current solution structure is:
 
 ```
 BusinessOperations.PaymentManagement/
@@ -142,36 +146,43 @@ BusinessOperations.PaymentManagement/
 │   ├── ARCHITECTURE.md
 │   ├── DEVELOPMENT_PLAN.md
 │   ├── TESTING_STRATEGY.md
-│   └── README.md
+│   └── BUILD_EXECUTION.md
 │
 ├── BusinessOperations.API/
+│   ├── Controllers/
+│   ├── Properties/
+│   ├── BusinessOperations.API.csproj
+│   ├── BusinessOperations.API.http
+│   ├── Program.cs
+│   └── appsettings.json
 │
-├── BusinessOperations.Application/       (planned)
+├── BusinessOperations.Application/
+│   └── BusinessOperations.Application.csproj
 │
-├── BusinessOperations.Domain/            (planned)
+├── BusinessOperations.Domain/
+│   └── BusinessOperations.Domain.csproj
 │
-├── BusinessOperations.Infrastructure/    (planned)
-│
-├── BusinessOperations.Tests/              (planned)
+├── BusinessOperations.Infrastructure/
+│   └── BusinessOperations.Infrastructure.csproj
 │
 ├── .gitignore
 └── BusinessOperations.PaymentManagement.sln
 ```
 
-The additional projects will be introduced as the corresponding development phases begin.
+The structure will evolve as additional functionality, folders and test projects are introduced.
 
 ## 9. Getting Started
 
 ### Prerequisites
 
-The following tools and software will be required as development progresses:
+The following tools and software are required:
 
 - JetBrains Rider.
 - .NET 10 SDK.
-- PostgreSQL 16.
+- PostgreSQL 16 (required when database integration is introduced).
 - Git.
 
-The .NET SDK must be available to the development environment. The initial solution has been created and built using the SDK configured through JetBrains Rider.
+The initial solution has been created and built using the .NET SDK configured through JetBrains Rider.
 
 ### Clone the Repository
 
@@ -188,17 +199,17 @@ Open the following solution file in JetBrains Rider:
 BusinessOperations.PaymentManagement.sln
 ```
 
-### Build the Application
+### Build the Solution
 
-Build the solution using Rider's Build Solution functionality.
+Build the solution using Rider's **Build Solution** functionality.
 
 Alternatively, when the .NET SDK is available in the terminal:
 
 ```
-dotnet build
+dotnet build BusinessOperations.PaymentManagement.sln
 ```
 
-### Run the Application
+### Run the API
 
 Run the `BusinessOperations.API` project using the HTTPS launch profile in Rider.
 
@@ -215,9 +226,13 @@ The application currently exposes the OpenAPI document at:
 https://localhost:7291/openapi/v1.json
 ```
 
+The OpenAPI document has been verified successfully. Business API endpoints have not yet been implemented.
+
 The root URL does not currently have a mapped endpoint, so an HTTP 404 response at `/` is expected.
 
 **Note:** These URLs are the current local development settings and may change during future configuration updates.
+
+For detailed build, execution and troubleshooting procedures, refer to [BUILD\_](doc/BUILD_EXECUTION.md)[EXECUTION.md](http://EXECUTION.md).
 
 ## 10. API Testing
 
@@ -226,12 +241,12 @@ JetBrains Rider's HTTP Client will be used for manual API testing.
 The project includes an HTTP request file:
 
 ```
-BusinessOperations.API.http
+BusinessOperations.API/BusinessOperations.API.http
 ```
 
 It will be expanded as the application endpoints are implemented.
 
-Automated API and integration testing will be introduced during subsequent development phases.
+Automated unit, integration and API testing will be introduced during subsequent development phases.
 
 ## 11. Configuration and Security
 
@@ -252,21 +267,13 @@ Payment gateway credentials and database connection secrets will be configured w
 
 Detailed project documentation is maintained in the `doc/` directory.
 
-| Document                                     | Description                                             |
-| -------------------------------------------- | ------------------------------------------------------- |
-| EXECUTIVE\_[OVERVIEW.md](http://OVERVIEW.md) | Business objectives, scope and expected outcomes        |
-| [ARCHITECTURE.md](http://ARCHITECTURE.md)    | Application architecture and component responsibilities |
-| DEVELOPMENT\_[PLAN.md](http://PLAN.md)       | Implementation phases and acceptance criteria           |
-| TESTING\_[STRATEGY.md](http://STRATEGY.md)   | TDD methodology and testing approach                    |
-| [README.md](http://README.md)                | Project introduction and setup instructions             |
-
-```
-- [Executive Overview](doc/EXECUTIVE_OVERVIEW.md)
-- [Architecture](doc/ARCHITECTURE.md)
-- [Development Plan](doc/DEVELOPMENT_PLAN.md)
-- [Testing Strategy](doc/TESTING_STRATEGY.md)
-- [Build & Execution](doc/BUILD_EXECUTION.md)
-```
+| Document                                                                  | Description                                                |
+| ------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| [EXECUTIVE\_](doc/EXECUTIVE_OVERVIEW.md)[OVERVIEW.md](http://OVERVIEW.md) | Business objectives, scope and expected outcomes           |
+| [ARCHITECTURE.md](http://ARCHITECTURE.md)                                 | Application architecture and component responsibilities    |
+| [DEVELOPMENT\_](doc/DEVELOPMENT_PLAN.md)[PLAN.md](http://PLAN.md)         | Implementation phases and acceptance criteria              |
+| [TESTING\_](doc/TESTING_STRATEGY.md)[STRATEGY.md](http://STRATEGY.md)     | TDD methodology and testing approach                       |
+| [BUILD\_](doc/BUILD_EXECUTION.md)[EXECUTION.md](http://EXECUTION.md)      | Build, execution, verification and technical issue history |
 
 ## 13. Project Scope and Non-Goals
 
@@ -285,43 +292,58 @@ The focus is on developing a practical business application with database persis
 
 The planned implementation sequence is:
 
-1. Project Foundation and Documentation
-2. Application Structure and Configuration
-3. Database Integration
-4. Customer Management
-5. Product Management
-6. Inventory Management
-7. Order Management
-8. Payment Management Foundation
-9. REST-Based Payment Gateway Integration
-10. Webhook-Based Payment Integration
-11. End-to-End Integration and Hardening
+1. Project Foundation and Documentation.
+2. Application Structure and Configuration.
+3. Database Integration.
+4. Customer Management.
+5. Product Management.
+6. Inventory Management.
+7. Order Management.
+8. Payment Management Foundation.
+9. REST-Based Payment Gateway Integration.
+10. Webhook-Based Payment Integration.
+11. End-to-End Integration and Hardening.
 
-Refer to [DEVELOPMENT\_](DEVELOPMENT_PLAN.md)[PLAN.md](http://PLAN.md) for detailed activities and acceptance criteria.
+Refer to [DEVELOPMENT\_](doc/DEVELOPMENT_PLAN.md)[PLAN.md](http://PLAN.md) for detailed activities, dependencies and acceptance criteria.
 
 ## 15. Current Project Status
 
-**Current Status: Initial solution setup and documentation completed; feature development pending.**
+**Current Status: Phase 1 — Application Structure and Configuration — in progress.**
 
-Completed:
+### Completed
+
+**Phase 0 — Project Foundation and Documentation**
 
 - [ASP.NET](http://ASP.NET) Core Web API solution created.
 - .NET 10 configured.
 - Controller-based API project created.
-- OpenAPI configured.
+- OpenAPI configured and verified.
 - Local HTTPS execution verified.
-- Initial API endpoint verified.
+- Initial OpenAPI document generation verified.
 - Root `.gitignore` established.
+- Git repository initialized and initial foundation committed.
 - Project documentation prepared.
 
-Planned:
+**Phase 1 — Application Structure and Configuration**
 
-- Layered application projects.
-- PostgreSQL integration.
-- Customer, product, inventory and order functionality.
-- Payment management.
-- REST and webhook payment integration.
-- Automated testing.
+- `BusinessOperations.API` project established.
+- `BusinessOperations.Application` class library created.
+- `BusinessOperations.Domain` class library created.
+- `BusinessOperations.Infrastructure` class library created.
+- Project references configured.
+- Solution build completed successfully.
+
+### In Progress / Pending
+
+The remaining Phase 1 activities include:
+
+- Dependency injection conventions.
+- Application and infrastructure organization.
+- Configuration conventions.
+- Error-handling conventions.
+- DTO and API contract conventions.
+
+Subsequent phases will introduce database integration, business functionality, payment processing and automated testing.
 
 The implementation status will be updated as development progresses.
 
