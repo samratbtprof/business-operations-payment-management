@@ -201,6 +201,20 @@ Pending:
 - Error-handling conventions.
 - Request and response DTO conventions.
 
+Our latest decision is:
+
+| Capability | DTO type           |
+| ---------- | ------------------ |
+| Customers  | Immutable `record` |
+| Inventory  | Immutable `record` |
+| Products   | Mutable `class`    |
+| Orders     | Mutable `class`    |
+| Payments   | Mutable `class`    |
+
+The DTO type conventions have been agreed upon. Actual DTO implementation
+
+will take place alongside the relevant business capabilities.
+
 ---
 
 ## Phase 2 — Database Integration
@@ -629,15 +643,19 @@ The project will be considered complete when:
 - Complete solution build successful.
 - HTTPS application startup verified.
 - Project documentation established and updated.
+- Application and Infrastructure dependency injection extensions created.
+- API composition root configured for Application and Infrastructure services.
+- ASP.NET Core Problem Details services and global exception-handling middleware configured.
+- Application configuration conventions established.
+- Request and response DTO design conventions agreed.
 
 ### Remaining Work in Phase 1
 
-- Configure dependency injection.
-- Organize the API project.
-- Establish configuration conventions.
-- Establish error-handling conventions.
-- Introduce request and response DTO conventions.
-- Verify the completed application foundation.
+- Update project documentation to reflect the implemented foundation.
+- Review all Phase 1 implementation and documentation changes.
+- Verify the complete solution builds successfully.
+- Verify the final Git working tree and review all changes.
+- Complete the Phase 1 Git commit and GitHub push after approval.
 
 ### Next Phase
 

@@ -150,7 +150,39 @@ builder.Services.AddScoped<IOrderRepository, OrderRepository>();
 
 The .NET dependency injection container will provide the registered implementation to classes that request the interface.
 
-The actual registrations will be added incrementally as services are implemented.
+The solution uses separate registration extension methods:
+
+-  `AddApplication()` in the Application project.
+-  `AddInfrastructure(IConfiguration configuration)` in the Infrastructure project.
+
+The API project's `Program.cs` invokes both methods, keeping the composition root
+
+centralized.
+
+The registration methods will be populated incrementally as application services,
+
+repositories, database contexts and external integration components are implemented.
+
+### 2.5 Exception Handling and Error Responses
+
+The API uses [ASP.NET](http://ASP.NET) Core's built-in exception-handling middleware and Problem Details
+
+support.
+
+- `AddProblemDetails()` registers the Problem Details service.
+
+- `UseExceptionHandler()` provides centralized handling of unhandled exceptions.
+
+- Unexpected unhandled exceptions are intended to produce generic HTTP 500 responses
+    without exposing internal implementation details in production.
+
+- Expected business failures will be mapped to appropriate HTTP status codes and
+
+     Problem Details responses as business exceptions are introduced.
+
+The actual exception-response behavior will be verified when the first API endpoints
+
+are implemented.
 
 ---
 
@@ -542,6 +574,39 @@ The implementation will aim for:
 - Input validation.
 - Consistent error responses.
 - Clear endpoint documentation through OpenAPI.
+
+
+
+### Request and Response DTO Conventions
+
+Request and response DTOs will initially reside in the Application project, under
+
+the `DTO` directory, separated into `Requests` and `Responses`.
+
+DTOs will remain separate from Domain entities and persistence models.
+
+The initial DTO type convention is:
+
+```
+| Business Capability | DTO Type |
+| Customers | Immutable `record` |
+| Inventory | Immutable `record` |
+| Products | Mutable `class` |
+| Orders | Mutable `class` |
+| Payments | Mutable `class`
+```
+
+Immutable records should use positional parameters or init-only properties rather than
+
+public setters.
+
+This convention is a working architectural decision and may be revised if practical
+
+implementation reveals disadvantages.
+
+DTO validation, application-level business validation and Domain invariants will
+
+remain separate responsibilities.
 
 The API project will use [ASP.NET](http://ASP.NET) Core Controllers.
 
