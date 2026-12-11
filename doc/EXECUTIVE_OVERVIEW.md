@@ -1,173 +1,159 @@
-# Business Operations &amp; Payment Management
+# Business Operations Management System
 
-## Executive Overview
+## V1 — Single-Retailer E-commerce Operations Platform
 
-### 1. Project Summary
+### 1. Executive Overview
 
-Business Operations &amp; Payment Management is a practical business application designed to manage essential operational activities and support payment processing through an [ASP.NET](http://ASP.NET) Core Web API.
+The Business Operations Management System (BOMS) is an e-commerce retail operations application. Version 1 models a single retailer that owns its product catalogue and inventory, operates multiple warehouses, accepts customer orders, and fulfils those orders through warehouse operations.
 
-The project focuses on a common business requirement: managing customers, products, inventory, orders and payments through a centralized application while integrating with an external payment gateway.
+The project focuses on the operational backbone of an e-commerce business: product and SKU management, inventory accuracy, customer records, order processing, warehouse allocation, fulfilment, and returns.
 
-The application will provide two payment integration approaches:
+It is a learning and portfolio application intended to demonstrate sound enterprise application engineering with C# and modern .NET.
 
-- **REST-based payment integration:** Initiating and verifying payment transactions through API communication.
-- **Webhook-based payment integration:** Receiving payment status notifications from the payment gateway and processing asynchronous transaction updates.
+### 2. Business Context and Problem
 
-The project is being developed as a learning and portfolio initiative, with emphasis on practical business requirements, clean implementation, maintainability and reliable integration patterns.
+An e-commerce retailer must coordinate product information, stock distributed across warehouses, customer orders, and physical fulfilment. Disconnected or poorly controlled processes can cause inaccurate availability, overselling, delayed dispatch, inconsistent order states, and unreliable inventory records.
 
-### 2. Business Problem
+BOMS V1 provides a central application to coordinate these operations and preserve traceability across the order lifecycle.
 
-Many small and medium-sized businesses require a centralized system to manage their day-to-day operational activities.
+### 3. Business Model
 
-When customer information, product details, inventory, orders and payment records are maintained independently, businesses may encounter problems such as:
+#### 3.1 Business Model V1 — Single-Retailer Model
 
-- Inconsistent customer and order information.
-- Difficulty tracking product availability.
-- Limited visibility into order and payment status.
-- Manual reconciliation of payment transactions.
-- Difficulty handling asynchronous payment confirmations.
-- Lack of a unified operational view.
+V1 uses a **single-retailer model**:
 
-This project aims to address these requirements through a single application with clearly defined business capabilities.
+- One retailer operates the platform.
+- The retailer owns the product catalogue and inventory.
+- The retailer may operate multiple warehouses.
+- Customers place orders with the retailer.
+- Orders are allocated to one or more warehouses for fulfilment.
+- Payments, payment gateways, UPI and fraud processing are outside the system boundary.
 
-### 3. Project Objectives
+The design should avoid unnecessary marketplace abstractions. It should also avoid decisions that would make a future multi-seller evolution needlessly difficult.
 
-The primary objectives are:
+#### 3.2 Business Model V2 — Multi-Seller Marketplace
 
-1. Develop a functional business operations management API.
-2. Implement customer and product management.
-3. Manage inventory and order processing.
-4. Integrate an external payment gateway.
-5. Support both REST-based and webhook-based payment workflows.
-6. Maintain payment transaction history and status.
-7. Persist application data in PostgreSQL.
-8. Apply practical software engineering principles throughout development.
-9. Establish a foundation that can be extended with additional business capabilities.
+V2 is planned to evolve the application into a **Multi-Seller Marketplace** model:
+
+- Multiple independent sellers operate on the platform.
+- Sellers maintain their own product listings and own their inventory.
+- Customers can purchase products from multiple sellers within a single marketplace order.
+- The platform coordinates seller-aware order processing, inventory allocation and fulfilment.
+- Orders may be split across multiple sellers and warehouses.
+- Seller management, seller-specific inventory ownership and marketplace operational workflows become part of the application.
+
+This evolution will introduce additional domain complexity, particularly around product listings, inventory ownership, order decomposition, seller-level access control and multi-seller fulfilment.
+
+V2 will be treated as a separate development phase with its own requirements, architecture and roadmap. It is not part of the V1 delivery commitment.
 
 ### 4. Functional Scope
 
-The planned functional capabilities are:
+V1 will initially cover the following functional areas.
 
-| Module               | Planned capabilities                                   |
-| -------------------- | ------------------------------------------------------ |
-| Customer Management  | Create, retrieve, update and manage customer records   |
-| Product Management   | Maintain product information and pricing               |
-| Inventory Management | Track product availability and stock                   |
-| Order Management     | Create and manage customer orders                      |
-| Payment Management   | Initiate payments and maintain payment records         |
-| Payment Verification | Verify payment results through REST/API communication  |
-| Webhook Processing   | Receive and process asynchronous payment notifications |
-| Transaction History  | Maintain payment transaction details and status        |
+#### 4.1 Product Catalogue
+- Maintain product records, descriptions, categories and lifecycle status.
+- Manage stock-keeping units (SKUs) and product variants where applicable.
+- Support product-to-SKU relationships.
+- Prevent invalid or duplicate business identifiers.
 
-The exact workflows and business rules will be refined during implementation.
+#### 4.2 Customer Management
+- Create and maintain customer profiles.
+- Maintain contact details and delivery addresses.
+- Support customer status and retrieval.
+- Preserve historical order references when customer details change.
 
-### 5. Payment Integration Strategy
+#### 4.3 Warehouse Management
+- Maintain warehouse details and operational status.
+- Associate inventory with warehouses.
+- Support warehouse-level stock visibility.
+- Provide the basis for warehouse allocation.
 
-Payment integration is a key learning objective of this project.
+#### 4.4 Inventory Management
+- Track on-hand, reserved and available quantities by SKU and warehouse.
+- Record inventory movements and adjustments.
+- Reserve stock for accepted orders.
+- Release reservations when eligible orders are cancelled.
+- Prevent overselling through concurrency-safe operations.
+- Record returns and restocking decisions.
 
-Two approaches will be implemented and evaluated.
+#### 4.5 Order Management
+- Create and validate customer orders.
+- Maintain order lines, quantities and captured product/price descriptions needed for historical order integrity.
+- Validate stock availability.
+- Track order state transitions.
+- Support cancellation subject to fulfilment state and business rules.
+- Maintain order history.
 
-**5.1 REST-based Payment Integration**
+#### 4.6 Order Fulfilment
+- Allocate order quantities to warehouses.
+- Support fulfilment of an order from more than one warehouse.
+- Track picking, packing and dispatch milestones.
+- Maintain shipment/dispatch references and tracking information as recorded data.
+- Track partial and completed fulfilment.
 
-The application will communicate with the payment gateway through its REST APIs to initiate and verify payment transactions.
+#### 4.7 Returns and Restocking
+- Register return requests against fulfilled order lines.
+- Track return assessment and disposition.
+- Restock only items approved as sellable.
+- Record damaged, rejected or non-restockable returned goods separately.
+- Maintain traceability from return to original order and inventory movement.
 
-This approach will demonstrate request-response communication, transaction verification and error handling.
+### 5. Explicitly Out of Scope
 
-**5.2 Webhook-based Payment Integration**
+V1 does not implement:
+- Payment processing, payment gateway integrations or UPI.
+- Refund execution or payment reversals.
+- Fraud detection, risk scoring or fraud case management.
+- Seller onboarding, seller portals or seller-owned inventory.
+- Marketplace commissions, seller settlements or seller payouts.
+- Real carrier integrations or live shipment booking.
+- Recommendation engines, search ranking or customer marketing automation.
 
-The application will expose an endpoint to receive payment notifications from the gateway.
+Payment and fraud capabilities belong to the separate PayGuard project. A V1 return may record an operational return outcome, but it does not initiate a financial refund.
 
-This approach will demonstrate asynchronous event handling, webhook signature verification, duplicate-event protection and payment status synchronization.
+### 6. Technical Direction
 
-The initial implementation is planned around a payment gateway's test environment. Razorpay Test Mode is the proposed candidate, subject to confirmation of the integration requirements.
+V1 is a layered monolithic [ASP.NET](http://ASP.NET) Core Web API solution with four projects:
 
-### 6. Technology Stack
+- `BusinessOperations.API` — HTTP interface, composition root and API concerns.
+- `BusinessOperations.Application` — use cases, orchestration, validation and application contracts.
+- `BusinessOperations.Domain` — core business concepts, invariants and domain behaviour.
+- `BusinessOperations.Infrastructure` — persistence and external infrastructure implementations.
 
-| Area                 | Technology                             |
-| -------------------- | -------------------------------------- |
-| Programming Language | C#                                     |
-| Framework            | [ASP.NET](http://ASP.NET) Core Web API |
-| Runtime              | .NET 10                                |
-| IDE                  | JetBrains Rider                        |
-| API Development      | Controller-based Web API               |
-| API Documentation    | OpenAPI                                |
-| Database             | PostgreSQL 16                          |
-| Data Access          | Entity Framework Core (planned)        |
-| Database Provider    | Npgsql (planned)                       |
-| Testing              | xUnit (planned)                        |
-| Version Control      | Git and GitHub                         |
+The initial persistence technology is PostgreSQL 16 with Entity Framework Core and Npgsql. The application is not intended to be a full DDD implementation. Patterns should be introduced only where they solve a demonstrated problem.
 
-### 7. Architectural Approach
+### 7. Technology Stack
 
-The application will follow a straightforward layered structure to separate responsibilities and improve maintainability.
+| Concern | Choice |
+| --- | --- |
+| Language | C# |
+| Framework | .NET 10 / [ASP.NET](http://ASP.NET) Core |
+| API style | RESTful Web API |
+| Database | PostgreSQL 16 |
+| ORM | Entity Framework Core |
+| Provider | Npgsql |
+| IDE | JetBrains Rider |
+| Tests | xUnit and appropriate test libraries |
+| Source control | Git and GitHub |
 
-The planned logical layers are:
+Docker and cloud deployment are deferred from the initial development scope.
 
-- **API Layer:** Handles HTTP requests, responses and API endpoints.
-- **Application Layer:** Coordinates application use cases and business workflows.
-- **Domain Layer:** Holds core business concepts and business rules.
-- **Infrastructure Layer:** Handles persistence and external integrations, including payment gateway communication.
+### 8. Engineering Principles
 
-This project will use a practical layered architecture. It is intentionally not designed as a microservices system or as a Domain-Driven Design implementation.
+- Mandatory Test-Driven Development using Red-Green-Refactor.
+- Explicit business invariants and state transitions.
+- Database constraints as a final line of data-integrity protection.
+- Concurrency-safe inventory operations.
+- Clear separation of concerns without speculative abstraction.
+- Incremental delivery and reviewable changes.
+- No commit or push without explicit approval from the project owner.
 
-### 8. Development Principles
+### 9. Expected Outcome
 
-The following principles will guide implementation:
+The completed V1 should demonstrate a realistic retail operations backend, including multi-warehouse inventory, reliable order processing, reservation management, fulfilment and returns. It should be a substantial business application rather than a collection of disconnected CRUD endpoints.
 
-- Build incrementally, feature by feature.
-- Keep the solution understandable and maintainable.
-- Separate application responsibilities through appropriate layers.
-- Validate inputs and handle errors consistently.
-- Protect payment operations through appropriate verification mechanisms.
-- Never expose credentials, API keys or other secrets in source control.
-- Test important business workflows and integration scenarios.
-- Maintain useful technical documentation.
+### 10. Future Evolution
 
-Test-Driven Development will be used where appropriate, following the Red-Green-Refactor cycle.
+V2 is separately defined in `V2_Multi_Seller_Marketplace/V2_`[`ROADMAP.md`](http://ROADMAP.md). It proposes evolving the single-retailer platform into a multi-seller marketplace with seller-owned listings and inventory, seller-aware order decomposition, and expanded fulfilment workflows.
 
-### 9. Project Boundaries
-
-The initial project will focus on a single [ASP.NET](http://ASP.NET) Core Web API.
-
-The following are intentionally outside the initial scope:
-
-- Microservices architecture.
-- Docker and container orchestration.
-- Cloud deployment.
-- Production payment processing.
-- A full-fledged frontend application.
-- Complex enterprise workflow or distributed-system infrastructure.
-
-These boundaries keep the first project focused on core business application development and payment integration.
-
-### 10. Expected Outcomes
-
-On completion, the project is expected to demonstrate:
-
-- Practical [ASP.NET](http://ASP.NET) Core Web API development.
-- Relational database integration using PostgreSQL.
-- Business-oriented application design.
-- Customer, product, inventory and order management.
-- REST-based payment gateway integration.
-- Webhook-based payment notification handling.
-- Payment verification and transaction management.
-- Application testing and documentation.
-- Version-controlled software development.
-
-### 11. Project Status
-
-**Current status: Initial solution setup completed; feature development pending.**
-
-The solution and [ASP.NET](http://ASP.NET) Core API project have been created. The application has been built successfully, and the generated sample WeatherForecast endpoint was verified during initial runtime testing.
-
-The next development phases will establish the application structure, database connectivity and core business functionality.
-
-All capabilities described as planned in this document remain subject to implementation and verification.
-
----
-
-**Project:** Business Operations &amp; Payment Management
-**Solution:** BusinessOperations.PaymentManagement
-**API Project:** BusinessOperations.API
-**Framework:** .NET 10
-**Status:** Initial setup completed
+The V2 evolution will require revisiting selected V1 architectural and domain decisions to accommodate multiple sellers and their independent inventory ownership. V2 is not part of the V1 delivery commitment.
